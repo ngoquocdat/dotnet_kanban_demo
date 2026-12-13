@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><ProjectReference Include="../Kanban.Application/Kanban.Application.csproj"/><PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0"/><PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0"><PrivateAssets>all</PrivateAssets></PackageReference></ItemGroup></Project>
