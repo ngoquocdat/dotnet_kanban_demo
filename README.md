@@ -33,7 +33,7 @@ dotnet test backend/Kanban.Domain.Tests/Kanban.Domain.Tests.csproj
 cd frontend && npm run build
 ```
 
-**Verification status:** files were authored through GitHub; the .NET SDK is unavailable in the authoring environment, so `dotnet build` / `dotnet test` have not been executed yet. Run them locally and review CI results before merging.
+**Verification status:** GitHub Actions has successfully built the .NET backend and React frontend and run the xUnit domain tests. The application has not yet been manually smoke-tested via a running browser and API. Review CI before merging.
 
 ## Endpoints
 
