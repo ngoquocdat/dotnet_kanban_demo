@@ -34,6 +34,8 @@ public sealed class KanbanDbContext(DbContextOptions<KanbanDbContext> options) :
         {
             entity.ToTable("Tasks");
             entity.HasKey(x => x.Id);
+            // The domain assigns IDs before EF discovers new tasks on tracked boards.
+            entity.Property(x => x.Id).ValueGeneratedNever();
             entity.Property(x => x.Title).HasMaxLength(120).IsRequired();
             entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
             // Defense in depth: reject invalid enum values even from raw SQL.
