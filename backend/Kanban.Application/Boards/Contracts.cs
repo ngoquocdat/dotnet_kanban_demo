@@ -8,11 +8,14 @@ public sealed record BoardDto(Guid Id, string Name, IReadOnlyList<TaskDto> Tasks
 public sealed record CreateBoardRequest(string Name);
 public sealed record CreateTaskRequest(string Title);
 public sealed record RenameTaskRequest(string Title);
-public sealed record ChangeStatusRequest(KanbanTaskStatus Status);
+// required means omitted status JSON fails binding with HTTP 400 (not the Todo enum default).
+public sealed class ChangeStatusRequest { public required KanbanTaskStatus Status { get; init; } }
+public sealed record PageOfBoards(IReadOnlyList<BoardDto> Items, int Page, int PageSize, bool HasMore);
 
 public interface IBoardRepository
 {
-    Task<IReadOnlyList<BoardDto>> ListAsync(CancellationToken ct);
+    Task<PageOfBoards> ListAsync(int page, int pageSize, CancellationToken ct);
+    Task<TaskDto?> FindTaskAsync(Guid id, CancellationToken ct);
     Task<BoardDto?> FindAsync(Guid id, CancellationToken ct);
     Task<Board?> LoadTrackedAsync(Guid id, CancellationToken ct);
     Task<KanbanTask?> LoadTaskTrackedAsync(Guid taskId, CancellationToken ct);
@@ -24,7 +27,8 @@ public interface IBoardRepository
 // The interface points inward; Infrastructure supplies an implementation at runtime.
 public sealed class BoardService(IBoardRepository repository)
 {
-    public Task<IReadOnlyList<BoardDto>> ListAsync(CancellationToken ct) => repository.ListAsync(ct);
+    public Task<PageOfBoards> ListAsync(int page, int pageSize, CancellationToken ct) => repository.ListAsync(page, pageSize, ct);
+    public Task<TaskDto?> GetTaskAsync(Guid id, CancellationToken ct) => repository.FindTaskAsync(id, ct);
     public Task<BoardDto?> GetAsync(Guid id, CancellationToken ct) => repository.FindAsync(id, ct);
 
     public async Task<Guid> CreateAsync(string name, CancellationToken ct)

@@ -17,8 +17,8 @@ public sealed class Board
     public void Rename(string name)
     {
         var value = name?.Trim();
-        if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Board name is required.", nameof(name));
-        if (value.Length > 80) throw new ArgumentException("Board name cannot exceed 80 characters.", nameof(name));
+        if (string.IsNullOrWhiteSpace(value)) throw new DomainValidationException("Board name is required.");
+        if (value.Length > 80) throw new DomainValidationException("Board name cannot exceed 80 characters.");
         Name = value;
     }
 

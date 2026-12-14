@@ -37,8 +37,11 @@ public sealed class KanbanTaskTests
     {
         var task = new KanbanTask(Guid.NewGuid(), "Task");
         task.MoveTo(KanbanTaskStatus.InProgress);
+        Assert.Equal(KanbanTaskStatus.InProgress, task.Status);
         task.MoveTo(KanbanTaskStatus.Done);
+        Assert.Equal(KanbanTaskStatus.Done, task.Status);
         task.MoveTo(KanbanTaskStatus.InProgress);
+        Assert.Equal(KanbanTaskStatus.InProgress, task.Status);
         task.MoveTo(KanbanTaskStatus.Todo);
         Assert.Equal(KanbanTaskStatus.Todo, task.Status);
     }
@@ -48,6 +51,18 @@ public sealed class KanbanTaskTests
     {
         var task = new KanbanTask(Guid.NewGuid(), "Task");
         Assert.Throws<InvalidOperationException>(() => task.MoveTo(KanbanTaskStatus.Done));
+    }
+
+    [Fact]
+    public void Mutations_refresh_optimistic_concurrency_version()
+    {
+        var task = new KanbanTask(Guid.NewGuid(), "Initial");
+        var old = task.Version;
+        task.MoveTo(KanbanTaskStatus.InProgress);
+        Assert.NotEqual(old, task.Version);
+        old = task.Version;
+        task.Rename("Changed");
+        Assert.NotEqual(old, task.Version);
     }
 
     [Fact]
