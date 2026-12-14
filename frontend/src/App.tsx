@@ -72,14 +72,14 @@ export default function App() {
   }
   useEffect(() => { refresh(undefined, 1).catch(e => setError(e.message)) }, [])
 
-  async function execute(action: () => Promise<unknown>, id?: string, afterSuccess?: () => void) {
+  async function execute(action: () => Promise<unknown>, id?: string | (() => string | undefined), afterSuccess?: () => void) {
     setBusy(true); setError('')
     // Cancel logically (ignore result) from any in-flight older GET before mutation.
     ++requestSequence.current
     try {
       await action()
       afterSuccess?.()
-      await refresh(id)
+      await refresh(typeof id === 'function' ? id() : id)
     } catch (e) { setError(e instanceof Error ? e.message : String(e)) }
     finally { setBusy(false) }
   }
@@ -94,10 +94,11 @@ export default function App() {
       <form className="create-board" onSubmit={e => {
         e.preventDefault(); if (!boardName.trim()) return
         const name = boardName
+        let createdId = ''
         execute(async () => {
           const result = await api('/boards', 'POST', { name })
-          await refresh(result.id)
-        }, undefined, () => setBoardName(''))
+          createdId = result.id
+        }, () => createdId, () => setBoardName(''))
       }}>
         <input value={boardName} onChange={e => setBoardName(e.target.value)} placeholder="New board name" maxLength={80} aria-label="New board name"/>
         <button disabled={busy || !boardName.trim()} type="submit">+ Create board</button>
