@@ -14,7 +14,7 @@ Prerequisites: [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0),
 
 Terminal 1:
 ```bash
-dotnet run --project backend/Kanban.Api --urls http://localhost:5080
+dotnet run --project backend/Kanban.Api --urls http://127.0.0.1:5080
 ```
 
 Terminal 2:
@@ -33,7 +33,7 @@ dotnet test backend/Kanban.Domain.Tests/Kanban.Domain.Tests.csproj
 cd frontend && npm run build
 ```
 
-**Verification status:** GitHub Actions has successfully built the .NET backend and React frontend and run the xUnit domain tests. The application has not yet been manually smoke-tested via a running browser and API. Review CI before merging.
+**Verification:** CI builds the backend/frontend, runs xUnit and executes HTTP smoke tests against a real SQLite database. Manual browser testing remains separate.
 
 ## Endpoints
 
@@ -59,3 +59,14 @@ Valid workflow: Todo → InProgress → Done, with InProgress → Todo and Done 
 Read [docs/LEARNING.md](docs/LEARNING.md) for a request walkthrough, mapping from foundational topics to specific files, exercises, and trade-offs. Inline comments document decisions that affect business behavior or runtime semantics.
 
 This is a **learning demo, not a production template**: schema bootstraps with `EnsureCreatedAsync`, there is no authentication, distributed messaging, durable event bus, or production-grade concurrency handling. These are intentional next learning exercises, not completed features.
+
+## Review hardening
+
+- POST requires `Idempotency-Key` (1–128 chars); same key and payload reuse the original resource, different payload returns 409.
+- SQLite tasks have an EF Core Guid concurrency token (`Version`); stale updates return 409.
+- GET `/api/boards?page=1&pageSize=20` supports up to 50 boards per page and caps task previews at 100 per board. GET `/api/boards/{id}` also caps task previews at 100.
+- GET `/api/tasks/{id}` matches the Location header returned by task creation.
+- Configure CORS with `Cors__AllowedOrigins__0=https://frontend.example`. This is NOT authentication; do not expose the anonymous demo publicly.
+- New `kanban-v2.db` is deliberately separate from the old dev schema. `EnsureCreated` does not migrate existing schemas.
+- Vite binds to 127.0.0.1; API should also use loopback in local development.
+- Example board create: `curl -X POST http://127.0.0.1:5080/api/boards -H 'Content-Type: application/json' -H 'Idempotency-Key: board-demo-1' -d '{"name":"Demo"}'`.

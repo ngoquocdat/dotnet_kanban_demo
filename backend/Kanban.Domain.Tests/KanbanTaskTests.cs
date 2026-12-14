@@ -10,7 +10,7 @@ public sealed class KanbanTaskTests
     [InlineData("")]
     [InlineData("  ")]
     public void Title_must_not_be_blank(string? title) =>
-        Assert.Throws<ArgumentException>(() => new KanbanTask(Guid.NewGuid(), title!));
+        Assert.Throws<DomainValidationException>(() => new KanbanTask(Guid.NewGuid(), title!));
 
     [Fact]
     public void Title_is_trimmed_and_status_starts_at_todo()
@@ -25,12 +25,12 @@ public sealed class KanbanTaskTests
     {
         var task = new KanbanTask(Guid.NewGuid(), " " + new string('a', 120) + " ");
         Assert.Equal(120, task.Title.Length);
-        Assert.Throws<ArgumentException>(() => task.Rename(new string('b', 121)));
+        Assert.Throws<DomainValidationException>(() => task.Rename(new string('b', 121)));
     }
 
     [Fact]
     public void Empty_board_id_is_rejected() =>
-        Assert.Throws<ArgumentException>(() => new KanbanTask(Guid.Empty, "Task"));
+        Assert.Throws<DomainValidationException>(() => new KanbanTask(Guid.Empty, "Task"));
 
     [Fact]
     public void Status_flow_accepts_expected_transitions()
@@ -50,7 +50,7 @@ public sealed class KanbanTaskTests
     public void Skipping_in_progress_is_rejected()
     {
         var task = new KanbanTask(Guid.NewGuid(), "Task");
-        Assert.Throws<InvalidOperationException>(() => task.MoveTo(KanbanTaskStatus.Done));
+        Assert.Throws<InvalidTaskTransitionException>(() => task.MoveTo(KanbanTaskStatus.Done));
     }
 
     [Fact]

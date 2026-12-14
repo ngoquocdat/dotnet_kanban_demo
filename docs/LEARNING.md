@@ -50,7 +50,11 @@ Dependency direction at compile time differs from runtime execution: Application
 ## 5. Limitations / next increments
 
 - Current SQLite schema initialization uses `EnsureCreated` solely for zero-setup first run. It cannot be mixed with migrations on the same DB. Production: introduce migrations, remove EnsureCreated, regenerate dev DB.
-- No row-version / optimistic concurrency implemented. SQLite has no SQL Server `rowversion`; study app-managed concurrency tokens.
+- SQLite optimistic concurrency uses an app-generated Guid Version and EF Core concurrency token. HTTP 409 means refresh and retry.
 - Do not treat input errors and programming errors equivalently; improve error mapping with typed domain exceptions rather than catching all InvalidOperationException.
 - Authentication/authorization, Outbox/Domain Events, pagination, background workers, tracing, rate limiting and deployment are exercises — not claimed as implemented.
 - React is intentionally small. Most learning time should be spent debugging requests and reviewing Domain/Application/Infrastructure.
+
+## Review fixes
+
+`IdempotencyService` persists key/payload hash and resulting ID in the same transaction as entity creation. `KanbanTask.Version` refreshes on mutations; EF includes the original version in the UPDATE WHERE predicate. The HTTP middleware maps only typed domain failures. CORS and loopback binding reduce accidental exposure but are not authorization. Missing status JSON is rejected by the required property.

@@ -51,7 +51,7 @@ app.Use(async (context, next) =>
     catch (SqliteException ex) when (ex.SqliteErrorCode is 5 or 6)
     {
         // Concurrent SQLite writers can report BUSY/LOCKED; caller may retry with the SAME key.
-        context.Response.Headers.RetryAfter = "1";
+        context.Response.Headers["Retry-After"] = "1";
         await Results.Problem(title: "Database is busy", statusCode: 503).ExecuteAsync(context);
     }
 });
@@ -102,7 +102,7 @@ api.MapPost("/boards", async (HttpContext http, CreateBoardRequest request, Boar
 {
     if (!TryIdempotencyKey(http, out var key)) return Results.BadRequest(new { error = "Idempotency-Key header (1..128 chars) is required" });
     var id = await idempotency.ExecuteAsync(key, "board:create", request.Name ?? "",
-        async () => await service.CreateAsync(request.Name, ct), ct);
+        async () => await service.CreateAsync(request.Name!, ct), ct);
     return Results.Created($"/api/boards/{id}", new { id });
 });
 api.MapPost("/boards/{id:guid}/tasks", async (Guid id, HttpContext http, CreateTaskRequest request,
@@ -110,7 +110,7 @@ api.MapPost("/boards/{id:guid}/tasks", async (Guid id, HttpContext http, CreateT
 {
     if (!TryIdempotencyKey(http, out var key)) return Results.BadRequest(new { error = "Idempotency-Key header (1..128 chars) is required" });
     var taskId = await idempotency.ExecuteAsync(key, $"task:create:{id}", request.Title ?? "",
-        () => service.AddTaskAsync(id, request.Title, ct), ct);
+        () => service.AddTaskAsync(id, request.Title!, ct), ct);
     return taskId is null ? Results.NotFound() : Results.Created($"/api/tasks/{taskId}", new { id = taskId });
 });
 api.MapPatch("/tasks/{id:guid}/title", async (Guid id, RenameTaskRequest request, BoardService service, CancellationToken ct) =>
