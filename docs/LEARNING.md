@@ -58,3 +58,5 @@ Dependency direction at compile time differs from runtime execution: Application
 ## Review fixes
 
 `IdempotencyService` persists key/payload hash and resulting ID in the same transaction as entity creation. `KanbanTask.Version` refreshes on mutations; EF includes the original version in the UPDATE WHERE predicate. The HTTP middleware maps only typed domain failures. CORS and loopback binding reduce accidental exposure but are not authorization. Missing status JSON is rejected by the required property.
+
+SQLite supports ordering UTC DateTime but not arbitrary DateTimeOffset in ORDER BY, so CreatedAt is stored as DateTime.UtcNow. Serialize as UTC, and convert at the presentation boundary.

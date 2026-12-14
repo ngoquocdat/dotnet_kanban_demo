@@ -10,7 +10,7 @@ public sealed class KanbanTask
     public Guid BoardId { get; private set; }
     public string Title { get; private set; } = string.Empty;
     public KanbanTaskStatus Status { get; private set; }
-    public DateTimeOffset CreatedAt { get; private set; }
+    public DateTime CreatedAt { get; private set; }
     // SQLite-friendly optimistic concurrency token; unlike SQL Server rowversion it is application-managed.
     public Guid Version { get; private set; } = Guid.NewGuid();
     public Board Board { get; private set; } = null!; // EF navigation, not a DB relationship rule.
@@ -20,7 +20,7 @@ public sealed class KanbanTask
         if (boardId == Guid.Empty) throw new DomainValidationException("Board ID is required.");
         Id = Guid.NewGuid();
         BoardId = boardId;
-        CreatedAt = DateTimeOffset.UtcNow;
+        CreatedAt = DateTime.UtcNow;
         Rename(title);
         Status = KanbanTaskStatus.Todo;
     }

@@ -66,7 +66,7 @@ using (var scope = app.Services.CreateScope())
     var boardId = Guid.Parse("7b9e13dd-8bfb-48c5-9a40-ac9feb954a8e");
     var todoId = Guid.Parse("2c4a1131-697c-4e3b-bcf7-f678e8e90630");
     var progressId = Guid.Parse("9a68ea97-1540-437e-b6fa-e764579902bd");
-    var now = DateTimeOffset.UtcNow;
+    var now = DateTime.UtcNow;
     await db.Database.ExecuteSqlInterpolatedAsync($"""
         INSERT OR IGNORE INTO "Boards" ("Id","Name")
         VALUES ({boardId},{"Learn .NET Foundations"});
