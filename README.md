@@ -17,6 +17,8 @@ Terminal 1:
 dotnet run --project backend/Kanban.Api --urls http://127.0.0.1:5080
 ```
 
+Open [Swagger UI](http://127.0.0.1:5080/swagger) to try the API. The local launch profile enables Development and disables automatic configuration reload. Restart the API after changing appsettings.json. For POST requests, supply a unique `Idempotency-Key` per creation.
+
 Terminal 2:
 ```bash
 cd frontend

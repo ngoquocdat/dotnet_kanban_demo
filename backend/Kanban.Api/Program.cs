@@ -14,7 +14,25 @@ builder.Services.AddScoped<IBoardRepository, EfBoardRepository>();
 builder.Services.AddScoped<BoardService>();
 builder.Services.AddScoped<IdempotencyService>();
 builder.Services.AddProblemDetails();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => options.AddOperationTransformer((operation, context, _) =>
+{
+    if (context.Description.HttpMethod == "POST")
+    {
+        operation.Parameters ??= [];
+        operation.Parameters.Add(new Microsoft.OpenApi.OpenApiParameter
+        {
+            Name = "Idempotency-Key",
+            In = Microsoft.OpenApi.ParameterLocation.Header,
+            Required = true,
+            Description = "Use a unique key for each creation and reuse it for retries.",
+            Schema = new Microsoft.OpenApi.OpenApiSchema
+            {
+                Type = Microsoft.OpenApi.JsonSchemaType.String, MinLength = 1, MaxLength = 128
+            }
+        });
+    }
+    return Task.CompletedTask;
+}));
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
@@ -55,7 +73,11 @@ app.Use(async (context, next) =>
         await Results.Problem(title: "Database is busy", statusCode: 503).ExecuteAsync(context);
     }
 });
-if (app.Environment.IsDevelopment()) app.MapOpenApi();
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "Kanban API v1"));
+}
 
 // Learning-only schema bootstrap; migrate or reset old kanban.db before using this schema.
 // Stable primary keys and INSERT OR IGNORE prevent duplicate sample boards across simultaneous seeders.
